@@ -630,7 +630,10 @@ diamond(480,462,23,'#ac7844');diamond(480,462,21,'#280d0c');serif('VS',480,469,2
 function render(){if(state==='menu'||state==='queue')return;if(state==='select'){drawSelect();return}
 g.save();g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);scene()
 if(ult)box(-10,-10,990,540,'#0d062a66')
-if(state==='over'&&champ?.id===4)celebrate()
+if(state==='over'&&champ?.id===4){
+ g.save();g.font='1000 228px Impact, Arial Black, sans-serif';g.textAlign='center';g.fillStyle='rgba(0,0,0,.48)';g.fillText('TPD',480,389,880);g.restore()
+ celebrate()
+}
 actor(B);actor(A)
 for(let a of [A,B])for(let s of a.shots){let {x,y,d}=s;line('#ffa02269',10,x-d*44,y,x,y);line('#ff9d14',6,x-d*28,y,x,y);line('#fff9c3',3,x-d*21,y,x+5*d,y);dot(x,y,3,'#fff')}
 if(ult){let {a,b,age,done}=ult;let r=a.id?age*900:done?(age-1.08)*620:55+age*42
@@ -659,7 +662,11 @@ txt(d.phase==='tie'?'TIE BREAK':d.phase==='result'?'':Math.max(0,d.left).toFixed
 txt(d.phase==='result'?(d.winner===mine()?'YOU WIN THE CLASH':connected?'RIVAL WINS THE CLASH':'CPU WINS THE CLASH'):d.phase==='tie'?'ONE MORE TAP!':d.extra?'TIE! KEEP TAPPING':'MASH SPACE  /  TAP HERE',480,344,34,accent)
 }}
 if(state==='over'){
-for(let i=0;i<75;i++)box((i*157+35*Math.sin(dance+i))%960,100+(i*59+dance*(80+i))%395,5,10,[C,P,'#ffe47a'][i%3])
+if(champ?.id===4){
+ g.save();g.font='900 78px Arial Black, Arial, sans-serif';g.textAlign='center';g.lineWidth=7;g.strokeStyle='#310613';g.fillStyle='#ff293d'
+ let y=310+Math.sin(dance*6.25)*9
+ g.strokeText('-1',champ.x+181,y);g.fillText('-1',champ.x+181,y);g.restore()
+}else for(let i=0;i<75;i++)box((i*157+35*Math.sin(dance+i))%960,100+(i*59+dance*(80+i))%395,5,10,[C,P,'#ffe47a'][i%3])
 box(200,104,560,68,'#100b29eb');txt(connected?(!champ?'DRAW':champ===mine()?'YOU WIN':'RIVAL WINS'):win,480,151,43,champ===B?P:C)
 box(303,455,354,37,'#100b29');txt(connected&&requested?'WAITING FOR RIVAL':'TAP FOR REMATCH  /  ENTER',480,481,20)
 }else if(state!=='play'){let ready=state==='ready';box(0,0,W,500,'#09051c35');box(296,141,368,113,'#100b29ed');box(296,141,368,4,C);txt(ready?'ROUND 01':state==='pause'?'PAUSED':win,480,195,34);txt(ready?'TAP TO FIGHT  /  ENTER':state==='pause'?'TAP TO RESUME':'TAP FOR REMATCH',480,232,19,'#ffdf73')}
