@@ -61,7 +61,7 @@ footer{display:block;line-height:1.5}
 <div id=modes>
 <div id=actions><button id=online>Queue with a Player</button><button id=solo>Fight with CPU</button></div>
 <label>Friend code <input id=room maxlength=16 autocomplete=off placeholder=Optional aria-label="Optional friend code"></label> <button id="makeCode" type="button">Generate code</button>
-<p>Leave blank to match with the next player on this version. To fight a friend, both type the same code before choosing online play.</p>
+<p>Leave blank to match with the next player on this version. To fight a friend, enter the same code before you both queue.</p>
 <p>Online matches use the public Metapage relay for game inputs and match state. Use a unique game code, never a password. CPU mode works offline.</p></div>
 <p id=notice role=status></p><button id=cancel hidden>Leave queue</button>
 </section>
@@ -329,7 +329,7 @@ if(!ult&&!duel&&(!A.hp||!B.hp||clock<=0)){win=A.hp===B.hp?'DRAW':A.hp>B.hp?'YOU 
 function box(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h)}
 function dot(x,y,r,color){g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
 function line(color,w,...p){g.strokeStyle=color;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()}
-function txt(str,x,y,size,col='#fff',align='center'){g.font='italic 900 '+size+'px Arial';g.textAlign=align;g.fillStyle=col;g.fillText(str,x,y)}
+function txt(str,x,y,size,col='#fff',align='center',fit=Infinity){g.font='italic 900 '+size+'px Arial';g.textAlign=align;g.fillStyle=col;if(Number.isFinite(fit))g.fillText(str,x,y,fit);else g.fillText(str,x,y)}
 function cut(a,...p){g.save();g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.clip();if(pics[a].naturalWidth)g.drawImage(a===4&&kaidenBattle?kaidenBattle:pics[a],0,0);g.restore()}
 function pearlBody(){cut(2,63,620,83,570,116,537,134,503,200,472,227,476,210,419,197,335,209,238,190,156,224,80,286,31,395,15,485,32,548,89,573,159,561,262,580,311,561,429,530,472,604,533,700,591,702,734,200,734,196,694,104,721)}
 function silverBody(){cut(3,0,204,26,174,69,154,97,147,91,127,77,83,82,47,91,18,112,1,181,1,206,26,217,69,218,109,211,138,209,151,238,129,272,119,299,118,299,244,242,260,222,299,51,299,1,267)}
@@ -488,8 +488,9 @@ for(let y of [400,416,440,475])box(-22,y,1010,2,'#40306a')
 box(-22,391,1010,4,C);box(-22,398,1010,2,'#a15ab2')
 }
 function hud(a){let x=a===B?934:26,d=a===B?-1:1,col=a.id===3?'#ffbf59':a.id===2?'#c4ceff':a.id?P:C,align=a===B?'right':'left'
-txt(localName(a)+'  /  '+names[a.id],x,34,21,col,align);txt(a.hp+' HP',x+d*370,33,16,'white',a===B?'left':'right')
+txt(localName(a)+'  /  '+names[a.id],x,34,a.id===3?18:21,col,align,287);txt(a.hp+' HP',x+d*370,33,16,'white',a===B?'left':'right')
 box(x,44,d*375,24,'#0b0b20');box(x+d*4,48,d*367*a.hp/100,16,a.hp<25?'#ff5445':col)
+if(a.hp<=0){txt('K.O.',x,88,19,'#ff776c',align);return}
 if(a.burst>0){
  const last=a.burst<=1.5,color=last?'#ff6046':'#ffbd44'
  const left=(Math.ceil(a.burst*10)/10).toFixed(1)
@@ -546,6 +547,7 @@ let band=g.createLinearGradient(x-180,0,x+180,0)
 band.addColorStop(0,'#7d391000');band.addColorStop(.5,'#a25e2b');band.addColorStop(1,'#7d391000')
 box(x-180,370,360,48,band)
 for(let y of [369,418]){line('#b5793a',1,x-151,y,x+151,y);diamond(x-151,y,3,gold);diamond(x+151,y,3,gold)}
+g.save();g.translate(x,353);box(-79,-14,158,26,'#100612ed');line('#976140',1,-79,-14,79,-14);diamond(-79,-1,3,gold);diamond(79,-1,3,gold);g.restore()
 txt(side?(onlineMode?'ONLINE':'CPU   /   RIVAL'):'P1   /   YOU',x,359,16,side?'#ffab8a':'#8eeeff')
 serif(onlineMode&&side?'RIVAL':names[i],x,405,i===3?27:31,'#fff3c8')
 if(onlineMode&&side){serif('Matchmaking',x,447,19);continue}if(i===3){serif('Last Stand',x,443,21,'#ffd578');txt('5s INVINCIBLE   •   HOLD J FOR 2× SHOTS',x,465,14,'#ffdfa7');txt('WIN BEFORE TIME RUNS OUT OR FALL',x,485,13,'#ff997b');continue}serif(['Laugh Blast','Sonic Scream','Silver Form'][i],x,443,20)
@@ -608,7 +610,7 @@ $('#j').classList.toggle('firing',armed)
 $('#specialTip').hidden=hero.id!==3
 $('#u').classList.toggle('burst',armed)
 
-$('#u').querySelector('span').textContent=hero.burst>0?(Math.ceil(hero.burst*10)/10).toFixed(1)+'s':hero.silver?'×2 '+Math.ceil(hero.silver)+'s':'Ultimate';$('#u').classList.toggle('ready',hero.energy>=100)
+$('#u').querySelector('span').textContent=hero.burst>0?(Math.ceil(hero.burst*10)/10).toFixed(1)+'s':hero.silver?'×2 '+Math.ceil(hero.silver)+'s':'Ultimate';$('#u').classList.toggle('ready',hero.hp>0&&hero.energy>=100)
 if(connected){
 if(recovering||performance.now()-seenAt>1700){box(0,100,960,400,'#060316bb');txt('RECONNECTING…',480,270,35,'#ffe9b0')}else if(count>0){box(0,100,960,400,'#06031680');txt(host?'YOU ARE ON THE LEFT':'YOU ARE ON THE RIGHT',480,186,30,'#fff1bb');txt(Math.ceil(count),480,300,95,'#fff')}
 $('#again').hidden=state!=='over';$('#again').disabled=requested
