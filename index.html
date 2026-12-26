@@ -631,7 +631,7 @@ function render(){if(state==='menu'||state==='queue')return;if(state==='select')
 g.save();g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);scene()
 if(ult)box(-10,-10,990,540,'#0d062a66')
 if(state==='over'&&champ?.id===4){
- g.save();g.font='1000 228px Impact, Arial Black, sans-serif';g.textAlign='center';g.fillStyle='rgba(0,0,0,.48)';g.fillText('TPD',480,389,880);g.restore()
+ box(0,98,960,402,'#05041099')
  celebrate()
 }
 actor(B);actor(A)
@@ -663,6 +663,13 @@ txt(d.phase==='result'?(d.winner===mine()?'YOU WIN THE CLASH':connected?'RIVAL W
 }}
 if(state==='over'){
 if(champ?.id===4){
+ g.save();g.font='900 35px Arial Black, Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round'
+ for(let y=120;y<500;y+=45)for(let x=48;x<960;x+=96){
+  g.globalAlpha=Math.abs(x-480)<110&&y>180&&y<450?.29:.72
+  g.lineWidth=5;g.strokeStyle='#030309';g.strokeText('TPD',x,y)
+  g.lineWidth=1.5;g.strokeStyle=g.fillStyle='#eeeef0';g.strokeText('TPD',x,y);g.fillText('TPD',x,y)
+ }
+ g.restore()
  g.save();g.font='900 78px Arial Black, Arial, sans-serif';g.textAlign='center';g.lineWidth=7;g.strokeStyle='#310613';g.fillStyle='#ff293d'
  let y=310+Math.sin(dance*6.25)*9
  g.strokeText('-1',champ.x+181,y);g.fillText('-1',champ.x+181,y);g.restore()
