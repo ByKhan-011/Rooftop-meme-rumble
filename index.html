@@ -53,14 +53,29 @@ footer{display:block;line-height:1.5}
  #makeCode{margin-top:5px}
 }
 
+
+/* Rooftop Rumble home screen refresh */
+#menu{min-height:clamp(560px,78svh,760px);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:clamp(24px,5svh,58px);background:radial-gradient(ellipse at 50% 8%,#3b245c99,transparent 48%),radial-gradient(ellipse at 10% 80%,#59204199,transparent 55%),#100d1d}
+#menu .small,#menu #heading,#menu #faces,#menu p{display:none}
+#menu:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#fff 0 0) center/100% 100% no-repeat;opacity:0;animation:homeWhiteFade 1.15s ease-out both;z-index:5}
+#homeLogo{display:block;width:min(92%,760px);height:auto;margin:0 auto clamp(44px,9svh,86px);filter:drop-shadow(0 15px 22px #0008);animation:logoFloat 4.8s ease-in-out 1.05s infinite,logoFade 1.15s ease-out both;position:relative;z-index:2}
+#actions{width:min(100%,500px);display:grid;grid-template-columns:1fr;gap:14px;margin:0 auto 18px;position:relative;z-index:6}
+#actions button{width:100%;min-width:0;font-size:18px;padding:16px 20px;border-radius:10px}
+#actions #online{background:linear-gradient(105deg,#fff0bb,#f3b15d);color:#30151a}
+#friendPanel{position:relative;z-index:6;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-top:4px}
+#friendPanel label{display:flex;align-items:center;gap:8px;color:#ffe3b0}
+#makeCode{padding:10px 14px}
+@keyframes homeWhiteFade{0%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes logoFade{0%{opacity:0;transform:translateY(-8px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
+@media(max-width:560px){#menu{min-height:78svh}#homeLogo{width:95%;margin-bottom:52px}}
 </style>
 <main><header><h1>ROOFTOP <em>RUMBLE</em></h1><button id=home>Menu</button><button id=sound>Sound on</button><button id=choose>Fighters</button><button id=pause>Pause</button><button id=reset>Restart</button></header>
 <section id=menu>
-<div class=small id=caption>Online v5 • Relay matchmaking</div><h2 id=heading>CHOOSE YOUR MODE</h2>
+<img id="homeLogo" src="rooftop-rumble-logo.svg" alt="Rooftop Rumble logo"><div class=small id=caption>Online v5 • Relay matchmaking</div><h2 id=heading>CHOOSE YOUR MODE</h2>
 <div id=faces><canvas width=220 height=196></canvas><canvas width=220 height=196></canvas><canvas width=220 height=196></canvas><canvas width=220 height=196></canvas></div>
 <div id=modes>
-<div id=actions><button id=online>Queue with a Player</button><button id=solo>Fight with CPU</button></div>
-<label>Friend code <input id=room maxlength=16 autocomplete=off placeholder=Optional aria-label="Optional friend code"></label> <button id="makeCode" type="button">Generate code</button>
+<div id=actions><button id=online>Queue with a Player</button><button id=solo>Fight with CPU</button></div><div id="friendPanel"><label>Friend code <input id=room maxlength=16 autocomplete=off placeholder=Optional aria-label="Optional friend code"></label><button id="makeCode" type="button">Generate code</button></div>
 <p>Leave blank to match with the next player on this version. To fight a friend, enter the same code before you both queue.</p>
 <p>Online matches use the public Metapage relay for game inputs and match state. Use a unique game code, never a password. CPU mode works offline.</p></div>
 <p id=notice role=status></p><button id=cancel hidden>Leave queue</button>
@@ -219,6 +234,7 @@ function localName(a){return a===mine()?'YOU':onlineMode?'RIVAL':'CPU'}
 const menuMusic=new Audio('menu.mp3')
 menuMusic.loop=true;menuMusic.volume=.2
 function playMenu(){if(state==='menu'&&!mute&&menuMusic.paused)menuMusic.play().catch(()=>{})}
+document.addEventListener('pointerdown',playMenu,{once:true});document.addEventListener('keydown',playMenu,{once:true});window.addEventListener('load',()=>playMenu());
 $('#menu').addEventListener('pointerup',playMenu)
 $('#menu').addEventListener('keydown',playMenu)
 function lobby(message=''){
