@@ -22,9 +22,6 @@ body:has(.selecting){background:radial-gradient(ellipse at top,#401517,#0c060b 7
 #menu:before{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(120deg,transparent 0 28px,#ffdcaa04 29px 30px)}
 #menu h2{font:900 italic clamp(30px,6vw,63px)/1 Impact,Arial;margin:13px 0 21px;letter-spacing:-1px;color:#fff2ce}
 .small{font-size:12px;letter-spacing:3px;color:#f3bc79;text-transform:uppercase}
-#faces{display:flex;justify-content:center;gap:8px;margin:19px 0}
-#faces canvas{width:min(20.1vw,151px);height:auto;border:2px solid #ebbd7d;border-radius:3px;margin:0;transform:skew(-5deg);background:#2a141e;box-shadow:0 6px 14px #0007;cursor:default}
-#faces canvas:nth-child(2),#faces canvas:nth-child(3){transform:skew(-5deg) translateY(-6px)}
 #actions{display:flex;justify-content:center;gap:10px;margin:26px 0 18px;flex-wrap:wrap}
 #actions button{min-width:min(100%,215px);font-size:17px;padding:15px;border-radius:6px;background:#251c33;color:#f5deba;border:1px solid #977340;border-bottom:4px solid #79522a}
 #actions #online{background:linear-gradient(105deg,#fff0bb,#f3b15d);color:#30151a;border-color:#b27235}
@@ -47,37 +44,77 @@ footer{display:block;line-height:1.5}
  #roster button{font-size:12px;flex:1 1 44%;padding:10px 2px}
  #roster #back{flex:1 1 100%;order:1}
  #roster #help{order:2}
- #faces{gap:4px}
+
  #menu{padding-left:7px;padding-right:7px}
  #room{width:118px}
  #makeCode{margin-top:5px}
 }
 
 
-/* Rooftop Rumble home screen refresh */
-#menu{min-height:clamp(560px,78svh,760px);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:clamp(24px,5svh,58px);background:radial-gradient(ellipse at 50% 8%,#3b245c99,transparent 48%),radial-gradient(ellipse at 10% 80%,#59204199,transparent 55%),#100d1d}
-#menu .small,#menu #heading,#menu #faces,#menu p{display:none}
-#menu:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#fff 0 0) center/100% 100% no-repeat;opacity:0;animation:homeWhiteFade 1.15s ease-out both;z-index:5}
-#homeLogo{display:block;width:min(92%,760px);height:auto;margin:0 auto clamp(44px,9svh,86px);filter:drop-shadow(0 15px 22px #0008);animation:logoFloat 4.8s ease-in-out 1.05s infinite,logoFade 1.15s ease-out both;position:relative;z-index:2}
-#actions{width:min(100%,500px);display:grid;grid-template-columns:1fr;gap:14px;margin:0 auto 18px;position:relative;z-index:6}
-#actions button{width:100%;min-width:0;font-size:18px;padding:16px 20px;border-radius:10px}
-#actions #online{background:linear-gradient(105deg,#fff0bb,#f3b15d);color:#30151a}
-#friendPanel{position:relative;z-index:6;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-top:4px}
-#friendPanel label{display:flex;align-items:center;gap:8px;color:#ffe3b0}
-#makeCode{padding:10px 14px}
-@keyframes homeWhiteFade{0%{opacity:1}100%{opacity:0;visibility:hidden}}
-@keyframes logoFade{0%{opacity:0;transform:translateY(-8px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
-@media(max-width:560px){#menu{min-height:78svh}#homeLogo{width:95%;margin-bottom:52px}}
+/* Keep the lobby's motion separate from the arena. */
+body:has(main.lobby){overflow-x:clip}
+main.lobby{
+  position:relative;
+  transform:translate3d(var(--drift-x,0px),var(--drift-y,0px),0);
+  transition:transform .42s ease-out;
+}
+.lobby header{position:absolute;right:28px;top:28px;z-index:2}
+.lobby header h1,#faces,#menu:has(#modes:not([hidden])) :is(#caption,#heading),#notice:empty{display:none}
+#menu{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:min(78svh,760px);margin:0;padding:52px 16px 38px;
+  background:radial-gradient(ellipse at 50% 27%,#493767 0%,transparent 54%),
+    radial-gradient(ellipse at 6% 85%,#59204180,transparent 58%),#100d1d;
+}
+#menu:after{
+  content:'';position:absolute;inset:0;pointer-events:none;background:white;
+  animation:homeWhiteFade 1.15s ease-out both;z-index:5;
+}
+#homeLogo{
+  display:block;width:min(94%,62svh,480px);height:auto;
+  margin:0 auto clamp(22px,5svh,54px);
+  filter:drop-shadow(0 7px 1px #11092199) drop-shadow(0 0 20px #dfafff35);
+  animation:logoFloat 5s ease-in-out infinite;
+}
+#modes{width:min(100%,470px)}
+#actions{display:grid;grid-template-columns:1fr;gap:14px;margin:0 0 20px}
+#actions button{width:100%;min-width:0;font-size:18px;padding:16px 10px;border-radius:10px}
+#friendPanel,#friendPanel label{display:flex;justify-content:center;align-items:center;gap:8px}
+#friendPanel{flex-wrap:wrap;color:#ffe3b0}
+#makeCode{padding:10px 14px;margin:0}
+#menu #notice{margin-top:16px;font-size:14px}
+#menu #caption{overflow-wrap:anywhere}
+#menu #heading{font-size:clamp(26px,5vw,44px);margin:12px auto 0}
+#cancel{margin-top:20px}
+@keyframes homeWhiteFade{from{opacity:1}to{opacity:0;visibility:hidden}}
+@keyframes logoFloat{0%,100%{transform:translateY(4px)}50%{transform:translateY(-4px)}}
+@media(max-width:450px){
+  #menu{padding:56px 12px 26px}
+  #friendPanel{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end}
+  #friendPanel label{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;text-align:left;font-size:13px}
+  #room{width:100%;min-width:0}
+  #makeCode{padding-inline:9px}
+}
+@media(max-height:540px){
+  #menu{min-height:0;padding:18px 14px}
+  #homeLogo{width:min(44vw,52svh);margin-bottom:12px}
+  #actions{gap:8px;margin-bottom:10px}
+  #actions button{padding:9px}
+  .lobby header{right:20px;top:20px}
+}
+@media(prefers-reduced-motion:reduce){
+  main.lobby{transform:none;transition:none}
+  #homeLogo,#menu:after{animation:none}
+  #menu:after{display:none}
+}
 </style>
 <main><header><h1>ROOFTOP <em>RUMBLE</em></h1><button id=home>Menu</button><button id=sound>Sound on</button><button id=choose>Fighters</button><button id=pause>Pause</button><button id=reset>Restart</button></header>
 <section id=menu>
-<img id="homeLogo" src="rooftop-rumble-logo.svg" alt="Rooftop Rumble logo"><div class=small id=caption>Online v5 • Relay matchmaking</div><h2 id=heading>CHOOSE YOUR MODE</h2>
+<img id="homeLogo" src="rooftop-rumble-logo.svg?v=kra1" width="384" height="196" fetchpriority="high" alt="Rooftop Rumble logo"><div class=small id=caption>Online v5 • Relay matchmaking</div><h2 id=heading>CHOOSE YOUR MODE</h2>
 <div id=faces><canvas width=220 height=196></canvas><canvas width=220 height=196></canvas><canvas width=220 height=196></canvas><canvas width=220 height=196></canvas></div>
 <div id=modes>
 <div id=actions><button id=online>Queue with a Player</button><button id=solo>Fight with CPU</button></div><div id="friendPanel"><label>Friend code <input id=room maxlength=16 autocomplete=off placeholder=Optional aria-label="Optional friend code"></label><button id="makeCode" type="button">Generate code</button></div>
-<p>Leave blank to match with the next player on this version. To fight a friend, enter the same code before you both queue.</p>
-<p>Online matches use the public Metapage relay for game inputs and match state. Use a unique game code, never a password. CPU mode works offline.</p></div>
+<p>Leave blank for an open match, or queue with the same code as a friend.</p></div>
 <p id=notice role=status></p><button id=cancel hidden>Leave queue</button>
 </section>
 <div id=network hidden><span id=statusLine></span><button id=again hidden>Rematch</button></div>
@@ -229,6 +266,7 @@ let onlineMode=false,host=false,connected=false,party=null,wire=null,token=0,roo
 let remote={},remoteQ={},count=0,round=0,sendAt=0,seenAt=0,remoteReady=false,requested=false,eventID=0,lastFX=0,timer=0
 let score=[0,0],selfID='',rival='',gameChannel='',beat=0,recovering=false,lag=null,misses=0,pingTime=0
 const controls='adwsfjku'
+let inputTrail=[],frameAt=-Infinity,inputChanged=false,lastPose=null,lastInputAt=null
 function mine(){return onlineMode&&!host?B:A}
 function localName(a){return a===mine()?'YOU':onlineMode?'RIVAL':'CPU'}
 const menuMusic=new Audio('menu.mp3')
@@ -237,6 +275,23 @@ function playMenu(){if(state==='menu'&&!mute&&menuMusic.paused)menuMusic.play().
 document.addEventListener('pointerdown',playMenu,{once:true});document.addEventListener('keydown',playMenu,{once:true});window.addEventListener('load',()=>playMenu());
 $('#menu').addEventListener('pointerup',playMenu)
 $('#menu').addEventListener('keydown',playMenu)
+// The lobby drifts at most 5px horizontally and 3px vertically.
+{
+ const stage=$('main')
+ const center=()=>{
+  stage.style.removeProperty('--drift-x')
+  stage.style.removeProperty('--drift-y')
+ }
+ window.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||state!=='menu'||
+     !matchMedia('(any-hover:hover) and (prefers-reduced-motion:no-preference)').matches)return
+  stage.style.setProperty('--drift-x',((.5-e.clientX/innerWidth)*10).toFixed(2)+'px')
+  stage.style.setProperty('--drift-y',((.5-e.clientY/innerHeight)*6).toFixed(2)+'px')
+ },{passive:true})
+ document.addEventListener('pointerout',e=>{if(!e.relatedTarget)center()})
+ window.addEventListener('blur',center)
+ $('#actions').addEventListener('click',center)
+}
 function lobby(message=''){
 disconnect()
 onlineMode=false;host=false;state='menu';reset();state='menu';playMenu()
@@ -395,7 +450,7 @@ if(e.code==='Space'){e.preventDefault();if(!e.repeat){if(duel&&duel.phase!=='cou
 function release(k){keys[k]=false;if(connected&&!host&&controls.includes(k))pushKeys()}
 onkeyup=e=>{if(state!=='menu'&&state!=='queue')release(key(e))}
 function toggle(){if(state==='play'){state='pause';resumable=sounds.filter(s=>!s.paused&&!s.ended);sounds.forEach(s=>s.pause())}else if(state==='pause'){state='play';resumable.forEach(s=>s.play().catch(()=>{}));resumable=[]}}
-onblur=()=>{if(state==='play'&&!onlineMode)toggle();for(let k in keys)keys[k]=false;if(connected&&!host)pushKeys()}
+onblur=()=>{if(state==='play'&&!onlineMode)toggle();for(let k in keys)keys[k]=false;if(connected&&!host){inputTrail=[];lastPose=null;pushKeys()}}
 $('#pause').onclick=toggle;$('#reset').onclick=reset;$('#sound').onclick=()=>{mute=!mute;if(mute)menuMusic.pause();else playMenu();victory.muted=mute;sounds.forEach(s=>s.muted=mute);$('#sound').textContent=mute?'Sound off':'Sound on'}
 c.onpointerdown=e=>{if(duel){e.preventDefault();if(duel.phase==='counter')press('u');else tap()}};c.onclick=e=>{if(state==='select'){pick(side(e));return}if(onlineMode){if(state==='over')vote();return}if(state==='over')reset();if(state==='ready')press('enter');else if(state==='pause')toggle()}
 const clamp=(x,l,h)=>Math.max(l,Math.min(h,x)),abs=Math.abs
@@ -486,7 +541,12 @@ function golfTurn(u,dt){
   }
   if(u.age+1e-8>=2.8){sounds[4].pause();ult=null}
 }
-function tick(dt){if(recovering||connected&&performance.now()-seenAt>1700)return;if(connected&&(!host||count>0)){if(host)count=Math.max(0,count-dt);return}if(state==='select'){t+=dt;return}if(state==='over'){dance+=dt;t+=dt;return}if(state!=='play')return;t+=dt;shake*=Math.exp(-10*dt);flash-=dt
+function tick(dt){
+ // Pongs can keep a background tab connected after its input loop stops.
+ if(connected&&host&&lastInputAt!==null&&performance.now()-lastInputAt>750){
+  remote={};remoteQ={};lastInputAt=null;inputChanged=true
+ }
+ if(recovering||connected&&performance.now()-seenAt>1700)return;if(connected&&(!host||count>0)){if(host)count=Math.max(0,count-dt);return}if(state==='select'){t+=dt;return}if(state==='over'){dance+=dt;t+=dt;return}if(state!=='play')return;t+=dt;shake*=Math.exp(-10*dt);flash-=dt
 particles=particles.filter(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.txt?100:620)*dt;return p.life>0})
 if(wait){wait-=dt;if(wait<=0){state='over';particles=[];champ=A.hp===B.hp?null:A.hp>B.hp?A:B;if(connected&&champ)score[champ===A?0:1]++;for(let a of [A,B]){a.atk=a.y=a.move=a.stun=0;a.crouch=false;a.guard=false;a.x=a===champ?480:a===B?830:130;a.d=a===B?-1:1}}return}
 if(duel){resolve(dt);remoteQ={};return}
@@ -770,7 +830,13 @@ if(state==='over'&&champ?.id===4){
  box(0,98,960,402,'#05041099')
  sylRain({age:dance});celebrate()
 }
-if(ult?.a.id===4){actor(ult.b);actor(ult.a)}else{actor(B);actor(A)}
+if(ult?.a.id===4){actor(ult.b);actor(ult.a)}else{
+ if(connected&&!host){
+  const authoritative=B
+  try{B=guestPose(performance.now());actor(B)}finally{B=authoritative}
+ }else actor(B)
+ actor(A)
+}
 for(let a of [A,B])for(let s of a.shots){let {x,y,d}=s;line('#ffa02269',10,x-d*44,y,x,y);line('#ff9d14',6,x-d*28,y,x,y);line('#fff9c3',3,x-d*21,y,x+5*d,y);dot(x,y,3,'#fff')}
 if(ult&&ult.a.id!==4){let {a,b,age,done}=ult;let r=a.id?age*900:done?(age-1.08)*620:55+age*42
 if(!a.id&&done){for(let i=0;i<12;i++)dot(b.x+Math.sin(i*7)*r*.6,F-b.y-105+Math.cos(i*7)*r*.6,r*.56,i%2?'#ff6a14':'#ffdf55');dot(b.x,F-b.y-105,r*.57,'#fff')}
@@ -837,6 +903,7 @@ function send(m){
 }
 function safeClose(s){if(!s)return;s.onclose=s.onmessage=s.onopen=s.onerror=null;try{s.close()}catch{}}
 function disconnect(){
+ clearPreview()
  if(connected)send({type:'leave'})
  token++;clearTimeout(timer);clearInterval(beat)
  connected=false;recovering=false
@@ -874,7 +941,7 @@ function openLobby(){
   let now=performance.now()
   if(rival&&now-sent>2400){rival='';gameChannel=''}
   if(!rival){
-   note('WAITING FOR PLAYER',($('#room').value.trim()?'Both players need the same friend code and version 4.':'Waiting in the open queue. Leave the code blank on both devices.')+'  •  '+Math.floor((now-started)/1000)+'s')
+   note('WAITING FOR PLAYER',($('#room').value.trim()?'Both players need the same friend code and version 5.':'Waiting in the open queue. Leave the code blank on both devices.')+'  •  '+Math.floor((now-started)/1000)+'s')
    post(sock,{from:selfID,type:'here'})
   }else post(sock,{from:selfID,to:rival,type:'offer',room:gameChannel})
  }
@@ -916,12 +983,12 @@ function openGame(){
   if(!live())return
   ++token;clearInterval(beat);clearTimeout(timer);safeClose(wire);wire=null
   if(connected){
-   recovering=true;remote={};remoteQ={};queued={}
+   clearPreview();recovering=true;remote={};remoteQ={};queued={}
    if(++misses>2){lobby('The match connection was lost. Queue again to start a new round.');return}
    timer=setTimeout(openGame,350);return
   }
   if(retry++<1){selfID=nonce();timer=setTimeout(openLobby,250)}
-  else lobby('The other game didn’t confirm. Make sure both of you use version 4 and queue again.')
+  else lobby('The other game didn’t confirm. Make sure both of you use version 5 and queue again.')
  }
  try{wire=new WebSocket(ROUTER+'rr-fight-'+gameChannel)}catch{failure();return}
  const sock=wire
@@ -970,7 +1037,7 @@ function openGame(){
   if(data.type==='ping'&&Number.isFinite(data.time)){seenAt=performance.now();send({type:'pong',time:data.time});return}
   if(data.type==='pong'&&data.time===pingTime){seenAt=performance.now();lag=Math.round(seenAt-pingTime);return}
   if(data.type==='frame'&&!frameOK(data))return
-  try{receive(data)}catch{lobby('Invalid game update. Both players need version 4.')}
+  try{receive(data)}catch{lobby('Invalid game update. Both players need version 5.')}
  }
 }
 function frameOK(m){
@@ -988,7 +1055,7 @@ function frameOK(m){
 
 
 function begin(){
-reset();round++;count=3;state='play';requested=remoteReady=false;remote={};remoteQ={}
+clearPreview();reset();round++;count=3;state='play';requested=remoteReady=false;remote={};remoteQ={}
 $('#menu').hidden=true;$('#network').hidden=false;$('#again').hidden=true
 $('main').classList.remove('lobby','selecting');$('main').classList.add('versus')
 }
@@ -998,7 +1065,65 @@ requested=true;send({type:'again',round});if(host&&remoteReady)restartOnline()
 }
 $('#again').onclick=vote
 function restartOnline(){send({type:'restart',round});begin()}
-function pushKeys(down=''){send({type:'input',round,held:[...controls].filter(k=>keys[k]).join(''),down})}
+function clearPreview(){
+ inputTrail=[];lastPose=null;lastInputAt=null;frameAt=-Infinity;inputChanged=false
+}
+function previewActive(now){
+ return connected&&!host&&!recovering&&state==='play'&&!count&&!duel&&!ult&&clock>0&&A.hp>0&&B.hp>0&&B.stun<=0&&now-frameAt<250
+}
+function heldKeys(){return [...controls].filter(k=>keys[k]).join('')}
+function pushKeys(down=''){
+ const held=heldKeys(),now=performance.now()
+ if(previewActive(now)&&(down||inputTrail.at(-1)?.held!==held)){
+  inputTrail.push({now,held,down})
+  if(inputTrail.length>48)inputTrail.shift()
+ }
+ send({type:'input',round,held,down})
+}
+// Replay only the guest's recent poses. Never run combat, spawn shots or
+// change the authoritative snapshot. Each new frame is the next anchor.
+function guestPose(now){
+ if(!previewActive(now)||!inputTrail.length)return B
+ const p={...B},start=now-Math.min(200,(lag??60)+now-frameAt)
+ let held='',i=0
+ while(i<inputTrail.length&&inputTrail[i].now<start)held=inputTrail[i++].held
+ for(let at=start;at<now;){
+  let jump=false,attack=''
+  while(i<inputTrail.length&&inputTrail[i].now<=at){
+   const e=inputTrail[i++];held=e.held
+   if(e.down==='w')jump=true
+   if(e.down==='j'||e.down==='k')attack=e.down
+  }
+  const next=Math.min(now,at+1000/120,inputTrail[i]?.now??now),dt=(next-at)/1000
+  at=next
+  p.y=Math.max(0,p.y+(p.v||0)*dt)
+  p.v=p.y?p.v-1550*dt:0
+  p.move=0;p.cd-=dt;p.atk-=dt
+  if(p.atk>0)continue
+  p.guard=!p.y&&held.includes('f')
+  p.crouch=!p.y&&!p.guard&&held.includes('s')
+  if(p.guard||p.crouch)continue
+  if(jump&&!p.y)p.v=660
+  p.move=+held.includes('d')-held.includes('a')
+  p.x=clamp(p.x+p.move*265*dt,72,888)
+  if(attack&&p.cd<=0&&!(p.burst&&attack==='j')){
+   p.heavy=attack==='k';p.len=p.atk=p.heavy?.48:.3
+   p.cd=p.len+.055
+  }
+ }
+ // Smooth small corrections using the current direction, including quick reversals.
+ if(lastPose&&p.move&&lastPose.move!==0&&now-lastPose.now<50){
+  const elapsed=(now-lastPose.now)/1000
+  const expected=lastPose.x+p.move*265*elapsed
+  if(abs(expected-p.x)<30)p.x=clamp(p.x+(expected-p.x)*Math.exp(-12*elapsed),72,888)
+ }
+ if(abs(p.y-A.y)<95){
+  const gap=Math.min(105,abs(B.x-A.x))
+  p.x=B.x>A.x?Math.max(A.x+gap,p.x):Math.min(A.x-gap,p.x)
+ }
+ lastPose={x:p.x,move:p.move,now}
+ return p
+}
 function encode(u){return u?{...u,a:u.a===A?0:1,b:u.b===A?0:1,winner:u.winner===A?0:u.winner===B?1:null}:null}
 function decode(u){return u?{...u,a:u.a?B:A,b:u.b?B:A,winner:u.winner===null?null:u.winner?B:A}:null}
 function snapshot(){
@@ -1011,20 +1136,28 @@ if(m.type==='again'&&state==='over'){remoteReady=true;if(host&&requested)restart
 if(host){
 if(state!=='play'||count>0)return
 if(m.type==='input'&&typeof m.held==='string'&&m.held.length<=8){
-for(let k of controls)remote[k]=m.held.includes(k)
-if(typeof m.down==='string'&&m.down.length===1&&controls.includes(m.down))remoteQ[m.down]=1
+lastInputAt=seenAt
+for(let k of controls){
+ const held=m.held.includes(k)
+ if(held!==!!remote[k])inputChanged=true
+ remote[k]=held
+}
+if(typeof m.down==='string'&&m.down.length===1&&controls.includes(m.down)){remoteQ[m.down]=1;inputChanged=true}
 }
 if(m.type==='tap'&&duel?.phase==='race'){duel.cpu++;shake=3}
 }else if(m.type==='restart'&&state==='over')begin()
 else if(m.type==='sound'&&validFighter(m.id))playEffect(m.id)
 else if(m.type==='frame'&&['play','over'].includes(m.state)&&m.A?.id===choice&&m.B?.id===opponent&&Array.isArray(m.fx)){
 A=m.A;B=m.B;clock=m.clock;count=m.count;t=m.t;state=m.state;score=m.score;dance=m.dance;champ=m.champ===1?A:m.champ===2?B:null;duel=decode(m.duel);if(ult?.a.id===4&&m.ult==null)sounds[4].pause();ult=decode(m.ult);shake=m.shake;flash=m.flash;particles=m.fx.slice(-20)
+if(seenAt-frameAt>=250||!previewActive(seenAt)){inputTrail=[];lastPose=null}
+frameAt=seenAt
+if(previewActive(frameAt)&&!inputTrail.length)inputTrail.push({now:frameAt,held:heldKeys(),down:''})
 }
 }
 function pump(now){
 if(recovering)return
-if(now-sendAt<(host?(state==='over'?90:46):120))return
-sendAt=now
+if(now-sendAt<(host?(state==='over'?90:inputChanged?15:32):120))return
+inputChanged=false;sendAt=now
 if(host)send(snapshot());else pushKeys()
 }
 window.addEventListener('pagehide',disconnect)
